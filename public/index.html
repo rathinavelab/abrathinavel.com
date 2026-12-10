@@ -158,7 +158,7 @@ details.set summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;
       <button class="btn ghost" id="del" type="button" hidden>Remove my message</button>
       <span class="msg" id="saveMsg" role="status"></span>
     </div>
-    <p class="small">Everyone who opens this card can read the wishes on it. You can remove your own wish from the same device you wrote it on.</p>
+    <p class="small">Everyone who opens this card can read the wishes on it. You can remove your own wish from the same device you wrote it on. See the <a href="/privacy">privacy notice</a>.</p>
     <details class="set" id="settings" hidden>
       <summary>Card settings (for the organiser)</summary>
       <div class="field"><label for="rcp">Birthday person</label><input type="text" id="rcp" maxlength="40" placeholder="Their name"></div>
@@ -168,6 +168,18 @@ details.set summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;
   </div>
 </form>
 </div></section>
+
+<style>
+.foot-site{padding:8px max(4vw,14px) 36px}
+.foot-site .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:center;border-top:2px solid color-mix(in srgb,var(--ink) 14%,transparent);padding-top:18px;font-size:14px;color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.foot-site nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.foot-site a{color:inherit;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.foot-site a:hover{color:var(--ink)}
+</style>
+<footer class="foot-site"><div class="wrap">
+  <span>&copy; 2026 A.B.Rathinavel. All rights reserved. Wishes belong to the people who wrote them.</span>
+  <nav aria-label="Site links"><a href="/privacy">Privacy</a><a href="mailto:hello@abrathinavel.com">hello@abrathinavel.com</a></nav>
+</div></footer>
 
 <script type="application/json" id="baked">[]</script>
 <script>
