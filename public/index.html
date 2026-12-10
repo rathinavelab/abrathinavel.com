@@ -89,8 +89,7 @@ background-image:radial-gradient(circle at 12% 18%,#ffd84a 0 5px,transparent 6px
       <defs><linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>
     </svg>
     <div class="ctas">
-      <a class="wa write" id="writeTop" href="#form" hidden>Write a wish</a>
-      <a class="wa" id="waTop" href="https://wa.me/919840834779" target="_blank" rel="noopener">Send a wish on WhatsApp</a>
+      <a class="wa write" id="writeTop" href="#form">Write a wish</a>
       <span class="count" id="count">Every wish lights a candle</span>
     </div>
   </div>
@@ -131,7 +130,7 @@ details.set summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;
 @media(max-width:760px){.sign{grid-template-columns:1fr}}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
-<form class="sign" id="form" autocomplete="off" hidden>
+<form class="sign" id="form" autocomplete="off">
   <div>
     <h2 id="formTitle">Write your wish</h2>
     <p class="hint">Pick a pen and ink, add your name, and your wish goes straight onto the card.</p>
@@ -151,7 +150,7 @@ details.set summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;
       <button class="btn ghost" id="del" type="button" hidden>Remove my message</button>
       <span class="msg" id="saveMsg" role="status"></span>
     </div>
-    <p class="small">Everyone who opens this card can read the wishes on it. You can remove your own wish from the same device.</p>
+    <p class="small">Everyone who opens this card can read the wishes on it. You can remove your own wish from the same device you wrote it on.</p>
     <details class="set" id="settings" hidden>
       <summary>Card settings (for the organiser)</summary>
       <div class="field"><label for="rcp">Birthday person</label><input type="text" id="rcp" maxlength="40" placeholder="Their name"></div>
@@ -160,21 +159,12 @@ details.set summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;
     </details>
   </div>
 </form>
-<div class="wabox">
-  <div><h2>Prefer WhatsApp?</h2>
-  <p>Tap the button to send your wish straight to my WhatsApp.</p></div>
-  <a class="wa" id="waBottom" href="https://wa.me/919840834779" target="_blank" rel="noopener">Send a wish on WhatsApp</a>
-  <p class="small" style="flex-basis:100%;margin:0">If the button doesn't open WhatsApp, send your wish to <span style="white-space:nowrap">+91 98408 34779</span>.</p>
-</div>
-
 </div></section>
 
 <script type="application/json" id="baked">[]</script>
 <script>
 {
 const $=s=>document.querySelector(s);
-const WA="https://wa.me/919840834779?text="+encodeURIComponent("Happy birthday, Rathinavel! ");
-document.querySelectorAll(".wa").forEach(a=>a.href=WA);
 let baked=[];try{baked=JSON.parse($("#baked").textContent).map((w,i)=>({...w,id:"b"+i,baked:true,at:i}))}catch(e){}
 const PENS=[["Caveat",1.6,"Breezy"],["Kalam",1.15,"Neat"],["Gochi Hand",1.25,"Bold"],["Nanum Pen Script",1.75,"Quick"]];
 const NCAND=9,INKN=6;
@@ -197,16 +187,15 @@ $("#msg").addEventListener("input",preview);$("#name").addEventListener("input",
 function renderHead(){const r=(card.recipient||"").trim()||"Rathinavel";$("#who").textContent=r+"!";$("#greet").textContent=(card.greeting||"").trim()||"It's my birthday today. Leave me a wish!";
 document.title=`Happy birthday, ${r}`;if(canEdit){$("#rcp").value=card.recipient||"";$("#grt").value=card.greeting||""}}
 
-const API="/api/wishes";let api=false,admin="";
+const API="/api/wishes";let api=false;
 const keys=()=>{try{return JSON.parse(localStorage.getItem("wishKeys")||"{}")}catch(e){return{}}};
 const saveKey=(id,k)=>{try{const o=keys();o[id]=k;localStorage.setItem("wishKeys",JSON.stringify(o))}catch(e){}};
-try{const q=new URLSearchParams(location.search),t=q.get("admin");if(t!==null){if(t)localStorage.setItem("adminToken",t);else localStorage.removeItem("adminToken");history.replaceState(null,"",location.pathname)}admin=localStorage.getItem("adminToken")||""}catch(e){}
 try{const nm=localStorage.getItem("wishName");if(nm)$("#name").value=nm}catch(e){}
 
 function render(){
   const my=keys(),list=[...baked,...[...sigs].sort((a,b)=>(a.at||0)-(b.at||0))],n=list.length;
   $("#notes").innerHTML=n?list.map(s=>{const p=PENS[clampI(s.pen,PENS.length)],k=clampI(s.ink,INKN),r=((hash(s.id)%7)-3)*.6,mine=!!my[s.id];
-    const x=!s.baked&&(mine||admin)?`<button class="x${asking===s.id?" ask":""}" type="button" data-del="${esc(s.id)}" aria-label="Remove this wish">${asking===s.id?"Remove?":"✕"}</button>`:"";
+    const x=!s.baked&&mine?`<button class="x${asking===s.id?" ask":""}" type="button" data-del="${esc(s.id)}" aria-label="Remove this wish">${asking===s.id?"Remove?":"✕"}</button>`:"";
     return `<div class="note${mine?" mine":""}" style="--c:var(--i${k});--r:${r}deg;font-family:'${p[0]}',cursive;font-size:${18*p[1]}px">${x}<p>${esc(s.text)}</p><span class="by">— ${esc(s.signedAs||"A friend")}</span></div>`}).join("")
     :`<div class="empty">No wishes yet.<br>Be the first to light a candle!</div>`;
   document.querySelectorAll(".fl").forEach(f=>f.classList.toggle("on",+f.dataset.i<Math.min(n,NCAND)));
@@ -216,20 +205,19 @@ function render(){
 async function load(){
   try{const r=await fetch(API,{cache:"no-store"});if(!r.ok)throw new Error(r.status);const d=await r.json();
     sigs=(Array.isArray(d.wishes)?d.wishes:[]).map(w=>({id:String(w.id),text:w.text,signedAs:w.name,pen:w.pen,ink:w.ink,at:w.at}));
-    if(!api){api=true;$("#form").hidden=false;$("#writeTop").hidden=false}
+    api=true;
     $("#status").textContent="";render()}
   catch(e){if(api)$("#status").textContent="Couldn't refresh the wishes just now."}
 }
 
 $("#notes").addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b||!api)return;const id=b.dataset.del;
   if(asking!==id){asking=id;render();setTimeout(()=>{if(asking===id){asking=null;render()}},4000);return}
-  asking=null;const k=keys()[id],h={};if(k)h["x-wish-key"]=k;if(admin)h.authorization="Bearer "+admin;
+  asking=null;const k=keys()[id],h={};if(k)h["x-wish-key"]=k;
   try{const r=await fetch(API+"/"+encodeURIComponent(id),{method:"DELETE",headers:h});if(!r.ok)throw 0;await load()}
   catch(err){$("#status").textContent="Couldn't remove that wish.";render()}});
 
 $("#form").addEventListener("submit",async e=>{e.preventDefault();if(busy)return;
   const text=$("#msg").value.trim(),name=$("#name").value.trim();
-  if(!api){$("#saveMsg").textContent="Wishes can't be saved right now. Please use the WhatsApp button.";return}
   if(!text){$("#saveMsg").textContent="Write your wish first.";$("#msg").focus();return}
   if(!name){$("#saveMsg").textContent="Add your name.";$("#name").focus();return}
   busy=true;$("#save").disabled=true;$("#saveMsg").textContent="Adding your wish…";

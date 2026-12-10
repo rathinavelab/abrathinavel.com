@@ -101,11 +101,10 @@ export default {
 
     const m = url.pathname.match(/^\/api\/wishes\/([0-9a-f-]{36})$/);
     if (m && request.method === "DELETE") {
-      const auth = request.headers.get("authorization") || "";
-      const isAdmin = Boolean(env.ADMIN_TOKEN) && auth === `Bearer ${env.ADMIN_TOKEN}`;
+      // No moderation: only the person who wrote a wish (holding its key) can remove it.
       const key = request.headers.get("x-wish-key") || "";
-      if (!isAdmin && !key) return json({ error: "Not allowed" }, 403);
-      const ok = await book.remove(m[1], key, isAdmin);
+      if (!key) return json({ error: "Not allowed" }, 403);
+      const ok = await book.remove(m[1], key, false);
       return ok ? json({ ok: true }) : json({ error: "Not allowed" }, 403);
     }
 
