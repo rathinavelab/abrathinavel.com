@@ -1,0 +1,114 @@
+// Wish book for abrathinavel.com
+// Static files in /public are served by Workers Static Assets.
+// This Worker only answers /api/wishes and stores wishes in one SQLite-backed Durable Object.
+
+import { DurableObject } from "cloudflare:workers";
+
+const MAX_NAME = 40;
+const MAX_TEXT = 400;
+const PENS = 4;
+const INKS = 6;
+const PER_HOUR_LIMIT = 5;   // wishes per connection per hour
+const MAX_WISHES = 2000;
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export class WishBook extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS wishes (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      text TEXT NOT NULL,
+      pen INTEGER NOT NULL,
+      ink INTEGER NOT NULL,
+      at INTEGER NOT NULL,
+      key TEXT NOT NULL,
+      who TEXT NOT NULL
+    )`);
+  }
+
+  list() {
+    return this.sql.exec("SELECT id, name, text, pen, ink, at FROM wishes ORDER BY at").toArray();
+  }
+
+  add(w, who) {
+    const since = Date.now() - 3600 * 1000;
+    const recent = this.sql.exec("SELECT COUNT(*) AS c FROM wishes WHERE who = ? AND at > ?", who, since).one().c;
+    if (recent >= PER_HOUR_LIMIT) return { error: "You've sent a few wishes already. Please try again a little later." };
+    const total = this.sql.exec("SELECT COUNT(*) AS c FROM wishes").one().c;
+    if (total >= MAX_WISHES) return { error: "The card is full. Please send your wish on WhatsApp." };
+    const id = crypto.randomUUID();
+    const key = crypto.randomUUID();
+    this.sql.exec(
+      "INSERT INTO wishes (id, name, text, pen, ink, at, key, who) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      id, w.name, w.text, w.pen, w.ink, Date.now(), key, who
+    );
+    return { id, key };
+  }
+
+  remove(id, key, isAdmin) {
+    const before = this.sql.exec("SELECT COUNT(*) AS c FROM wishes WHERE id = ?", id).one().c;
+    if (!before) return false;
+    if (isAdmin) this.sql.exec("DELETE FROM wishes WHERE id = ?", id);
+    else this.sql.exec("DELETE FROM wishes WHERE id = ? AND key = ?", id, key);
+    return this.sql.exec("SELECT COUNT(*) AS c FROM wishes WHERE id = ?", id).one().c === 0;
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api/wishes")) return new Response("Not found", { status: 404 });
+
+    // Only accept writes from this site's own pages.
+    if (request.method !== "GET") {
+      const origin = request.headers.get("origin");
+      if (origin && new URL(origin).host !== url.host) return json({ error: "Not allowed" }, 403);
+    }
+
+    const book = env.WISHES.get(env.WISHES.idFromName("card"));
+
+    if (url.pathname === "/api/wishes" && request.method === "GET") {
+      return json({ wishes: await book.list() });
+    }
+
+    if (url.pathname === "/api/wishes" && request.method === "POST") {
+      const raw = await request.text();
+      if (raw.length > 4000) return json({ error: "That wish is too long." }, 413);
+      let body;
+      try { body = JSON.parse(raw); } catch { return json({ error: "Something went wrong. Please try again." }, 400); }
+      if (body.hp) return json({ id: crypto.randomUUID(), key: "" }, 201); // honeypot: quietly drop bots
+      const name = String(body.name ?? "").trim().slice(0, MAX_NAME);
+      const text = String(body.text ?? "").trim().slice(0, MAX_TEXT);
+      const pen = Number.isInteger(body.pen) && body.pen >= 0 && body.pen < PENS ? body.pen : 0;
+      const ink = Number.isInteger(body.ink) && body.ink >= 0 && body.ink < INKS ? body.ink : 0;
+      if (!name || !text) return json({ error: "Please add your wish and your name." }, 400);
+      const who = await sha256((request.headers.get("cf-connecting-ip") || "unknown") + "|abrathinavel");
+      const result = await book.add({ name, text, pen, ink }, who);
+      return result.error ? json(result, 429) : json(result, 201);
+    }
+
+    const m = url.pathname.match(/^\/api\/wishes\/([0-9a-f-]{36})$/);
+    if (m && request.method === "DELETE") {
+      const auth = request.headers.get("authorization") || "";
+      const isAdmin = Boolean(env.ADMIN_TOKEN) && auth === `Bearer ${env.ADMIN_TOKEN}`;
+      const key = request.headers.get("x-wish-key") || "";
+      if (!isAdmin && !key) return json({ error: "Not allowed" }, 403);
+      const ok = await book.remove(m[1], key, isAdmin);
+      return ok ? json({ ok: true }) : json({ error: "Not allowed" }, 403);
+    }
+
+    return json({ error: "Not found" }, 404);
+  },
+};
