@@ -39,7 +39,7 @@ button,input,textarea{font:inherit;color:inherit}
 .spread{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);border-radius:18px;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.08),0 28px 60px -20px rgba(60,30,0,.45)}
 .cover{position:relative;background:var(--cover);color:#fff;padding:clamp(22px,3.5vw,44px);display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:520px;
 background-image:radial-gradient(circle at 12% 18%,#ffd84a 0 5px,transparent 6px),radial-gradient(circle at 82% 12%,#fff 0 4px,transparent 5px),radial-gradient(circle at 70% 40%,#8ea2ff 0 5px,transparent 6px),radial-gradient(circle at 20% 62%,#fff 0 3px,transparent 4px),radial-gradient(circle at 90% 70%,#ffd84a 0 4px,transparent 5px),radial-gradient(circle at 40% 8%,#8ea2ff 0 3px,transparent 4px)}
-.me{display:block;width:clamp(112px,14vw,150px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;border:6px solid #fff;box-shadow:0 10px 24px -8px rgba(0,0,0,.45);transform:rotate(-4deg);margin:0 0 18px}
+.me{display:block;width:clamp(124px,15vw,170px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35));transform:rotate(-3deg);margin:0 0 18px}
 .cover h1{font:400 clamp(40px,6vw,64px)/1 "Lilita One",sans-serif;margin:0;text-wrap:balance;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.15)}
 .cover h1 span{display:block;color:#ffd84a}
 .cover .sub{margin:10px 0 0;font-size:17px;opacity:.95;max-width:30ch}
@@ -79,7 +79,7 @@ background-image:radial-gradient(circle at 12% 18%,#ffd84a 0 5px,transparent 6px
 <section class="spread" aria-label="Birthday card">
   <div class="cover">
     <div>
-      <img class="me" src="me.jpg" width="480" height="480" alt="Rathinavel">
+      <img class="me" src="me.webp" width="480" height="480" alt="Rathinavel">
       <h1>Happy birthday<span id="who">Rathinavel!</span></h1>
       <p class="sub" id="greet">It's my birthday today. Leave me a wish!</p>
     </div>
