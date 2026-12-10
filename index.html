@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rathinavel's birthday card</title>
+<meta name="description" content="It's my birthday today. Leave me a wish!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abrathinavel.com/">
+<meta property="og:title" content="Happy birthday, Rathinavel!">
+<meta property="og:description" content="It's my birthday today. Leave me a wish!">
+<meta property="og:image" content="https://abrathinavel.com/thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=Caveat:wght@500&family=Kalam&family=Gochi+Hand&family=Nanum+Pen+Script&display=swap">
+<style>
+/* VOICE: warm, playful, a little handmade — an office card everyone gathers round
+   IDEA: a real fold-out greeting card lying open on a sunny desk
+   PICTURE: red cover with a two-tier cake; each signature lights one candle
+   COLOUR and TYPE: marigold ground, tomato cover, cobalt accent; Lilita One + Nunito, handwriting fonts for notes
+   LAYOUT: card spread on top (cover | inside), sign-here panel beneath; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f4b41a,#1b1530);--paper:light-dark(#fffdf7,#272040);--ink:light-dark(#1d1a24,#f3eefc);--soft:light-dark(#6b6475,#b9b0cc);--cover:light-dark(#e2432a,#b8352a);--blue:light-dark(#2747c8,#8ea2ff);--line:light-dark(#ece4d6,#3a3156);
+--i0:light-dark(#2747c8,#9fb0ff);--i1:light-dark(#d2361f,#ff8f7a);--i2:light-dark(#7a2fbf,#d0a6ff);--i3:light-dark(#0f6b78,#6fd6e2);--i4:light-dark(#b4245f,#ff8fbf);--i5:light-dark(#1d1a24,#f3eefc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,56px) max(4vw,14px)}
+.wrap{max-width:1180px;margin:0 auto}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.spread{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);border-radius:18px;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.08),0 28px 60px -20px rgba(60,30,0,.45)}
+.cover{position:relative;background:var(--cover);color:#fff;padding:clamp(22px,3.5vw,44px);display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:520px;
+background-image:radial-gradient(circle at 12% 18%,#ffd84a 0 5px,transparent 6px),radial-gradient(circle at 82% 12%,#fff 0 4px,transparent 5px),radial-gradient(circle at 70% 40%,#8ea2ff 0 5px,transparent 6px),radial-gradient(circle at 20% 62%,#fff 0 3px,transparent 4px),radial-gradient(circle at 90% 70%,#ffd84a 0 4px,transparent 5px),radial-gradient(circle at 40% 8%,#8ea2ff 0 3px,transparent 4px)}
+.me{display:block;width:clamp(112px,14vw,150px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;border:6px solid #fff;box-shadow:0 10px 24px -8px rgba(0,0,0,.45);transform:rotate(-4deg);margin:0 0 18px}
+.cover h1{font:400 clamp(40px,6vw,64px)/1 "Lilita One",sans-serif;margin:0;text-wrap:balance;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.15)}
+.cover h1 span{display:block;color:#ffd84a}
+.cover .sub{margin:10px 0 0;font-size:17px;opacity:.95;max-width:30ch}
+.cake{width:100%;max-width:360px;align-self:center;height:auto;display:block}
+.fl{opacity:0;transform-origin:center bottom;transform-box:fill-box;transition:opacity .4s}
+.fl.on{opacity:1;animation:flick 1.2s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(.88,1.12)}}
+.count{font-weight:800;font-size:15px;background:rgba(0,0,0,.18);border-radius:999px;padding:6px 14px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wa{display:inline-flex;align-items:center;min-height:48px;padding:10px 22px;border-radius:999px;background:#25d366;color:#08331a;font-weight:800;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.wa:hover{background:#2ee173}
+.inside{background:var(--paper);padding:clamp(22px,3.5vw,44px);border-left:2px dashed var(--line);display:flex;flex-direction:column;gap:16px}
+.inside h2{font:400 26px/1.1 "Lilita One",sans-serif;margin:0;color:var(--blue)}
+.notes{columns:2 220px;column-gap:22px;flex:1}
+.note{break-inside:avoid;margin:0 0 18px;padding:6px 8px 8px;transform:rotate(var(--r));color:var(--c);position:relative;border-radius:8px}
+.note.mine{background:color-mix(in srgb,var(--c) 8%,transparent)}
+.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.15}
+.note .by{display:block;margin-top:4px;font-size:.82em;opacity:.9}
+.note .x{position:absolute;top:-6px;right:-6px;border:0;background:var(--paper);color:var(--soft);border-radius:999px;font-size:12px;padding:4px 9px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);display:none}
+.note:hover .x,.note:focus-within .x,.note .x.ask{display:block}
+.note .x.ask{color:#fff;background:#d2361f}
+.empty{column-span:all;color:var(--soft);font-size:17px;border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center}
+.status{font-size:14px;color:var(--soft);margin:0}
+@media(max-width:760px){.spread{grid-template-columns:1fr}.cover{min-height:0}.inside{border-left:0;border-top:2px dashed var(--line)}}
+@media(hover:none){.note .x{display:block}}
+</style>
+<main class="band"><div class="wrap">
+<section class="spread" aria-label="Birthday card">
+  <div class="cover">
+    <div>
+      <img class="me" src="me.jpg" width="480" height="480" alt="Rathinavel">
+      <h1>Happy birthday<span id="who">Rathinavel!</span></h1>
+      <p class="sub" id="greet">It's my birthday today. Leave me a wish!</p>
+    </div>
+    <svg class="cake" viewBox="0 0 320 250" role="img" aria-label="A birthday cake with candles">
+      <ellipse cx="160" cy="232" rx="146" ry="15" fill="#000" opacity=".15"/>
+      <ellipse cx="160" cy="226" rx="140" ry="14" fill="#fff"/>
+      <rect x="38" y="148" width="244" height="80" rx="12" fill="#fde3bf"/>
+      <rect x="38" y="148" width="244" height="80" rx="12" fill="url(#shade)"/>
+      <path d="M38 160q0-12 12-12h220q12 0 12 12v10q-10 14-20 0q-10 16-22 0q-12 18-24 0q-11 14-22 0q-12 18-24 0q-11 14-22 0q-12 16-24 0q-11 14-22 0q-12 18-24 0q-10 14-20 0z" fill="#fff"/>
+      <g fill="#2747c8"><circle cx="70" cy="204" r="5"/><circle cx="118" cy="196" r="5"/><circle cx="166" cy="206" r="5"/><circle cx="214" cy="196" r="5"/><circle cx="256" cy="204" r="5"/></g>
+      <rect x="78" y="94" width="164" height="60" rx="10" fill="#ffd84a"/>
+      <rect x="78" y="94" width="164" height="60" rx="10" fill="url(#shade)"/>
+      <path d="M78 104q0-10 10-10h144q10 0 10 10v6q-9 12-18 0q-9 14-20 0q-10 12-20 0q-10 14-20 0q-10 12-20 0q-10 14-20 0q-9 12-18 0q-9 12-18 0z" fill="#fff"/>
+      <g id="candles"></g>
+      <defs><linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>
+    </svg>
+    <div class="ctas">
+      <a class="wa" id="waTop" href="https://wa.me/919840834779" target="_blank" rel="noopener">Send a wish on WhatsApp</a>
+      <span class="count" id="count">Every wish lights a candle</span>
+    </div>
+  </div>
+  <div class="inside">
+    <h2>Wishes for Rathinavel</h2>
+    <div class="notes" id="notes" aria-live="polite"></div>
+    <p class="status" id="status">Opening the card…</p>
+  </div>
+</section>
+</div></main>
+
+<style>
+.sign{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);background:var(--paper);border-radius:18px;padding:clamp(20px,3vw,36px);align-items:start}
+.sign h2,.wabox h2{font:400 30px/1.05 "Lilita One",sans-serif;margin:0 0 6px;color:var(--cover)}
+.sign[hidden]{display:none}
+.wabox{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;background:var(--paper);border-radius:18px;padding:clamp(20px,3vw,36px);margin-bottom:18px}
+.wabox p{margin:0;color:var(--soft);max-width:52ch}
+.sign .hint{margin:0 0 16px;color:var(--soft)}
+label{display:block;font-weight:800;font-size:14px;margin:0 0 6px}
+input[type=text],textarea{width:100%;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:transparent;min-height:44px}
+textarea{min-height:120px;resize:vertical}
+.field{margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;min-width:44px;border:2px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--ink)}
+.dot{width:44px;padding:0!important}
+.dot i{display:block;width:22px;height:22px;border-radius:50%;margin:auto;background:var(--c)}
+.preview{border:2px dashed var(--line);border-radius:14px;padding:16px 18px;min-height:120px;color:var(--c)}
+.preview p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.15}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{min-height:46px;border:0;border-radius:12px;padding:10px 22px;font-weight:800;cursor:pointer;background:var(--blue);color:#fff}
+:root:not([data-theme=light]) .btn{color:light-dark(#fff,#151030)}
+.btn.ghost{background:transparent;color:var(--soft);border:2px solid var(--line)}
+.msg{font-size:14px;color:var(--soft)}
+.small{font-size:13px;color:var(--soft);margin:14px 0 0}
+details.set{margin-top:18px;border-top:2px dashed var(--line);padding-top:14px}
+details.set summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+@media(max-width:760px){.sign{grid-template-columns:1fr}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="wabox">
+  <div><h2>Wish me on WhatsApp</h2>
+  <p>Tap the button, write your wish and send it. I'll add it to this card so everyone can see it.</p></div>
+  <a class="wa" id="waBottom" href="https://wa.me/919840834779" target="_blank" rel="noopener">Send a wish on WhatsApp</a>
+  <p class="small" style="flex-basis:100%;margin:0">If the button doesn't open WhatsApp, send your wish to <span style="white-space:nowrap">+91 98408 34779</span>.</p>
+</div>
+<form class="sign" id="form" autocomplete="off" hidden>
+  <div>
+    <h2 id="formTitle">Or sign it right here</h2>
+    <p class="hint">You're signed in to Claude, so you can write straight onto the card. Pick your pen and ink, and add your name.</p>
+    <div class="field"><label for="msg">Your message</label>
+      <textarea id="msg" maxlength="400" placeholder="Wishing you a wonderful year ahead!"></textarea></div>
+    <div class="field"><label for="name">Sign as</label>
+      <input type="text" id="name" maxlength="40" placeholder="Your name"></div>
+  </div>
+  <div>
+    <div class="field"><label id="penL">Pen</label><div class="chips" id="pens" role="group" aria-labelledby="penL"></div></div>
+    <div class="field"><label id="inkL">Ink</label><div class="chips" id="inks" role="group" aria-labelledby="inkL"></div></div>
+    <label>Preview</label>
+    <div class="preview" id="preview"><p></p></div>
+    <div class="row">
+      <button class="btn" id="save" type="submit">Sign the card</button>
+      <button class="btn ghost" id="del" type="button" hidden>Remove my message</button>
+      <span class="msg" id="saveMsg" role="status"></span>
+    </div>
+    <p class="small">Everyone who opens this card can read the messages on it. You can change or remove yours at any time.</p>
+    <details class="set" id="settings" hidden>
+      <summary>Card settings (for the organiser)</summary>
+      <div class="field"><label for="rcp">Birthday person</label><input type="text" id="rcp" maxlength="40" placeholder="Their name"></div>
+      <div class="field"><label for="grt">Line under the title</label><input type="text" id="grt" maxlength="80" placeholder="It's my birthday today. Leave me a wish!"></div>
+      <button class="btn" type="button" id="saveCard">Save card</button> <span class="msg" id="cardMsg" role="status"></span>
+    </details>
+  </div>
+</form>
+</div></section>
+
+<script type="application/json" id="baked">[]</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const WA="https://wa.me/919840834779?text="+encodeURIComponent("Happy birthday, Rathinavel! ");
+document.querySelectorAll(".wa").forEach(a=>a.href=WA);
+let baked=[];try{baked=JSON.parse($("#baked").textContent).map((w,i)=>({...w,id:"b"+i,baked:true,at:i}))}catch(e){}
+const PENS=[["Caveat",1.6,"Breezy"],["Kalam",1.15,"Neat"],["Gochi Hand",1.25,"Bold"],["Nanum Pen Script",1.75,"Quick"]];
+const NCAND=9,INKN=6;
+let db=null,user=null,me=null,canEdit=false,sigs=[],card={},pen=0,ink=0,asking=null,busy=false;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
+const clampI=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
+
+// candles
+$("#candles").innerHTML=Array.from({length:NCAND},(_,i)=>{const x=94+i*16,h=26+(i%3)*4;return `<rect x="${x}" y="${94-h}" width="7" height="${h}" rx="2" fill="${["#8ea2ff","#fff","#ff8fbf"][i%3]}"/><rect x="${x+3}" y="${88-h}" width="1.5" height="6" fill="#3a2a1a"/><path class="fl" data-i="${i}" d="M${x+3.6} ${74-h}q6 8 0 14q-6-6 0-14z" fill="#ffd84a" stroke="#ff9a1f" stroke-width="1"/>`}).join("");
+
+function pensUI(){$("#pens").innerHTML=PENS.map((p,i)=>`<button type="button" data-p="${i}" aria-pressed="${i===pen}" style="font-family:'${p[0]}';font-size:${Math.round(16*p[1]*.85)}px">${p[2]}</button>`).join("");
+$("#inks").innerHTML=Array.from({length:INKN},(_,i)=>`<button type="button" class="dot" data-k="${i}" aria-pressed="${i===ink}" aria-label="Ink ${i+1}" style="--c:var(--i${i})"><i></i></button>`).join("");preview()}
+function preview(){const pv=$("#preview"),p=PENS[pen];pv.style.setProperty("--c",`var(--i${ink})`);pv.style.fontFamily=`'${p[0]}',cursive`;pv.style.fontSize=(17*p[1])+"px";
+const t=$("#msg").value.trim()||"Wishing you a wonderful year ahead!",n=$("#name").value.trim();pv.innerHTML=`<p>${esc(t)}</p>${n?`<span style="display:block;margin-top:4px;font-size:.82em">— ${esc(n)}</span>`:""}`}
+$("#pens").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){pen=+b.dataset.p;pensUI()}});
+$("#inks").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){ink=+b.dataset.k;pensUI()}});
+$("#msg").addEventListener("input",preview);$("#name").addEventListener("input",preview);
+
+function renderHead(){const r=(card.recipient||"").trim()||"Rathinavel";$("#who").textContent=r+"!";$("#greet").textContent=(card.greeting||"").trim()||"It's my birthday today. Leave me a wish!";
+document.title=`Happy birthday, ${r}`;if(canEdit){$("#rcp").value=card.recipient||"";$("#grt").value=card.greeting||""}}
+
+function render(){
+  const list=[...baked,...[...sigs].sort((a,b)=>(a.at||0)-(b.at||0))],n=list.length;
+  $("#notes").innerHTML=n?list.map(s=>{const p=PENS[clampI(s.pen,PENS.length)],k=clampI(s.ink,INKN),r=((hash(s.id)%7)-3)*.6,mine=s.id===me;
+    const x=!s.baked&&(mine||canEdit)?`<button class="x${asking===s.id?" ask":""}" type="button" data-del="${esc(s.id)}">${asking===s.id?"Remove?":"✕"}</button>`:"";
+    return `<div class="note${mine?" mine":""}" style="--c:var(--i${k});--r:${r}deg;font-family:'${p[0]}',cursive;font-size:${18*p[1]}px">${x}<p>${esc(s.text)}</p><span class="by">— ${esc(s.signedAs||"A teammate")}</span></div>`}).join("")
+    :`<div class="empty">No wishes yet.<br>Be the first to light a candle!</div>`;
+  document.querySelectorAll(".fl").forEach(f=>f.classList.toggle("on",+f.dataset.i<Math.min(n,NCAND)));
+  $("#count").textContent=n?`${n} ${n===1?"wish":"wishes"} · ${Math.min(n,NCAND)} of ${NCAND} candles lit`:"Every wish lights a candle";
+  const mineS=list.find(s=>s.id===me);$("#del").hidden=!mineS;$("#formTitle").textContent=mineS?"Your message":"Sign the card";$("#save").textContent=mineS?"Update my message":"Sign the card";
+}
+
+$("#notes").addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b||!db)return;const id=b.dataset.del;
+  if(asking!==id){asking=id;render();setTimeout(()=>{if(asking===id){asking=null;render()}},4000);return}
+  asking=null;try{await db.doc("signatures/"+id).delete()}catch(err){$("#status").textContent="Couldn't remove that message."}});
+
+let filled=false;
+function fillMine(){if(filled)return;const s=sigs.find(x=>x.id===me);if(!s)return;filled=true;$("#msg").value=s.text||"";$("#name").value=s.signedAs||$("#name").value;pen=clampI(s.pen,PENS.length);ink=clampI(s.ink,INKN);pensUI()}
+
+$("#form").addEventListener("submit",async e=>{e.preventDefault();if(busy)return;
+  const text=$("#msg").value.trim(),signedAs=$("#name").value.trim();
+  if(!db||!me){$("#saveMsg").textContent="Signing isn't available in this view — open the card on claude.ai while signed in.";return}
+  if(!text){$("#saveMsg").textContent="Write a message first.";$("#msg").focus();return}
+  if(!signedAs){$("#saveMsg").textContent="Add the name to sign with.";$("#name").focus();return}
+  busy=true;$("#saveMsg").textContent="Saving…";
+  const prev=sigs.find(s=>s.id===me);
+  try{await db.doc("signatures/"+me).set({text,signedAs,pen,ink,at:prev?.at||Date.now(),edited:prev?Date.now():null});$("#saveMsg").textContent=prev?"Updated.":"Signed — thank you!";filled=true}
+  catch(err){$("#saveMsg").textContent="That didn't save. You may only have view access to this card."}
+  busy=false});
+$("#del").addEventListener("click",async()=>{if(!db||!me)return;const b=$("#del");
+  if(b.dataset.ask!=="1"){b.dataset.ask="1";b.textContent="Click again to remove";setTimeout(()=>{b.dataset.ask="";b.textContent="Remove my message"},4000);return}
+  b.dataset.ask="";b.textContent="Remove my message";try{await db.doc("signatures/"+me).delete();$("#msg").value="";filled=false;$("#saveMsg").textContent="Removed.";preview()}catch(err){$("#saveMsg").textContent="Couldn't remove it."}});
+$("#saveCard").addEventListener("click",async()=>{if(!db)return;$("#cardMsg").textContent="Saving…";
+  try{await db.doc("meta/card").set({recipient:$("#rcp").value.trim(),greeting:$("#grt").value.trim()});$("#cardMsg").textContent="Saved."}catch(err){$("#cardMsg").textContent="Only the organiser can change this."}});
+
+pensUI();render();renderHead();$("#status").textContent="";
+
+(async()=>{
+  try{db=await claude.use("db");user=await claude.use("user")}catch(e){}
+  if(!db)return;
+  $("#form").hidden=false;
+  try{me=user?await user.id():null;canEdit=user?!!(await user.canEdit()):false}catch(e){}
+  if(canEdit)$("#settings").hidden=false;
+  try{const p=user&&await user.me();if(p&&p.name&&!$("#name").value)$("#name").value=p.name;preview()}catch(e){}
+  const timer=setTimeout(()=>{$("#status").textContent="Still loading the signed messages…"},10000);
+  db.collection("signatures").onSnapshot(snap=>{clearTimeout(timer);sigs=snap.docs.map(d=>({...d.data(),id:d.id}));$("#status").textContent="";fillMine();render()},
+    err=>{clearTimeout(timer);$("#status").textContent="Couldn't load the messages."});
+  db.doc("meta/card").onSnapshot(s=>{card=s.exists?s.data():{};renderHead()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
