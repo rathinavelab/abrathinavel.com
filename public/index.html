@@ -55,11 +55,19 @@ background-image:radial-gradient(circle at 12% 18%,#ffd84a 0 5px,transparent 6px
 .inside{background:var(--paper);padding:clamp(22px,3.5vw,44px);border-left:2px dashed var(--line);display:flex;flex-direction:column;gap:16px}
 .inside h2{font:400 26px/1.1 "Lilita One",sans-serif;margin:0;color:var(--blue)}
 .notes{columns:2 220px;column-gap:22px;flex:1}
-.note{break-inside:avoid;margin:0 0 18px;padding:6px 8px 8px;transform:rotate(var(--r));color:var(--c);position:relative;border-radius:8px}
-.note.mine{background:color-mix(in srgb,var(--c) 8%,transparent)}
+.note{break-inside:avoid;margin:0 0 20px;padding:14px 16px 10px;transform:rotate(var(--r));color:var(--c);position:relative;border-radius:14px;border:2px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 5%,var(--paper));box-shadow:0 3px 0 color-mix(in srgb,var(--c) 16%,transparent)}
+.note.mine{background:color-mix(in srgb,var(--c) 10%,var(--paper))}
 .note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.15}
-.note .by{display:block;margin-top:4px;font-size:.82em;opacity:.9}
-.note .x{position:absolute;top:-6px;right:-6px;border:0;background:var(--paper);color:var(--soft);border-radius:999px;font-size:12px;padding:4px 9px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);display:none}
+.note .foot{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-top:8px}
+.note .by{font-size:.82em;opacity:.9}
+.like{font:800 14px/1 Nunito,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--soft);cursor:pointer;flex:none;transform:rotate(calc(var(--r) * -1))}
+.like svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.like:hover{border-color:color-mix(in srgb,#e2432a 40%,transparent);color:#e2432a}
+.like[aria-pressed=true]{color:#e2432a;border-color:color-mix(in srgb,#e2432a 45%,transparent);background:color-mix(in srgb,#e2432a 9%,var(--paper))}
+.like[aria-pressed=true] svg{fill:currentColor}
+.like.pop svg{animation:pop .35s ease}
+@keyframes pop{50%{transform:scale(1.4)}}
+.note .x{position:absolute;top:-10px;right:-10px;border:0;background:var(--paper);color:var(--soft);border-radius:999px;font-size:12px;padding:4px 9px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);display:none}
 .note:hover .x,.note:focus-within .x,.note .x.ask{display:block}
 .note .x.ask{color:#fff;background:#d2361f}
 .empty{column-span:all;color:var(--soft);font-size:17px;border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center}
@@ -187,29 +195,43 @@ $("#msg").addEventListener("input",preview);$("#name").addEventListener("input",
 function renderHead(){const r=(card.recipient||"").trim()||"Rathinavel";$("#who").textContent=r+"!";$("#greet").textContent=(card.greeting||"").trim()||"It's my birthday today. Leave me a wish!";
 document.title=`Happy birthday, ${r}`;if(canEdit){$("#rcp").value=card.recipient||"";$("#grt").value=card.greeting||""}}
 
-const API="/api/wishes";let api=false;
+const API="/api/wishes";let api=false;const liking=new Set();
+let VID="";try{VID=localStorage.getItem("vid")||"";if(!VID){VID=crypto.randomUUID();localStorage.setItem("vid",VID)}}catch(e){try{VID=crypto.randomUUID()}catch(_){}}
 const keys=()=>{try{return JSON.parse(localStorage.getItem("wishKeys")||"{}")}catch(e){return{}}};
 const saveKey=(id,k)=>{try{const o=keys();o[id]=k;localStorage.setItem("wishKeys",JSON.stringify(o))}catch(e){}};
 try{const nm=localStorage.getItem("wishName");if(nm)$("#name").value=nm}catch(e){}
 
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.7-7.6-10.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.6c0 5.6-7.6 10.3-7.6 10.3z"/></svg>';
+const likeBtn=s=>{const n=s.likes||0;return `<button class="like" type="button" data-like="${esc(s.id)}" aria-pressed="${s.liked?"true":"false"}" aria-label="${s.liked?"Unlike":"Like"} this wish, ${n} ${n===1?"like":"likes"}">${HEART}<span>${n}</span></button>`};
 function render(){
   const my=keys(),list=[...baked,...[...sigs].sort((a,b)=>(a.at||0)-(b.at||0))],n=list.length;
   $("#notes").innerHTML=n?list.map(s=>{const p=PENS[clampI(s.pen,PENS.length)],k=clampI(s.ink,INKN),r=((hash(s.id)%7)-3)*.6,mine=!!my[s.id];
     const x=!s.baked&&mine?`<button class="x${asking===s.id?" ask":""}" type="button" data-del="${esc(s.id)}" aria-label="Remove this wish">${asking===s.id?"Remove?":"✕"}</button>`:"";
-    return `<div class="note${mine?" mine":""}" style="--c:var(--i${k});--r:${r}deg;font-family:'${p[0]}',cursive;font-size:${18*p[1]}px">${x}<p>${esc(s.text)}</p><span class="by">— ${esc(s.signedAs||"A friend")}</span></div>`}).join("")
+    return `<div class="note${mine?" mine":""}" style="--c:var(--i${k});--r:${r}deg;font-family:'${p[0]}',cursive;font-size:${18*p[1]}px">${x}<p>${esc(s.text)}</p><div class="foot"><span class="by">— ${esc(s.signedAs||"A friend")}</span>${s.baked?"":likeBtn(s)}</div></div>`}).join("")
     :`<div class="empty">No wishes yet.<br>Be the first to light a candle!</div>`;
   document.querySelectorAll(".fl").forEach(f=>f.classList.toggle("on",+f.dataset.i<Math.min(n,NCAND)));
   $("#count").textContent=n?`${n} ${n===1?"wish":"wishes"} · ${Math.min(n,NCAND)} of ${NCAND} candles lit`:"Every wish lights a candle";
 }
 
 async function load(){
-  try{const r=await fetch(API,{cache:"no-store"});if(!r.ok)throw new Error(r.status);const d=await r.json();
-    sigs=(Array.isArray(d.wishes)?d.wishes:[]).map(w=>({id:String(w.id),text:w.text,signedAs:w.name,pen:w.pen,ink:w.ink,at:w.at}));
+  try{const r=await fetch(API+(VID?"?v="+encodeURIComponent(VID):""),{cache:"no-store"});if(!r.ok)throw new Error(r.status);const d=await r.json();
+    sigs=(Array.isArray(d.wishes)?d.wishes:[]).map(w=>({id:String(w.id),text:w.text,signedAs:w.name,pen:w.pen,ink:w.ink,at:w.at,likes:Number(w.likes)||0,liked:!!w.liked}));
     api=true;
     $("#status").textContent="";render()}
   catch(e){if(api)$("#status").textContent="Couldn't refresh the wishes just now."}
 }
 
+$("#notes").addEventListener("click",async e=>{const lb=e.target.closest("[data-like]");if(!lb||!api||!VID)return;
+  const id=lb.dataset.like,s=sigs.find(x=>x.id===id);if(!s||liking.has(id))return;
+  const prev={likes:s.likes||0,liked:!!s.liked},on=!prev.liked;
+  s.liked=on;s.likes=Math.max(0,prev.likes+(on?1:-1));liking.add(id);render();
+  if(on)document.querySelector(`[data-like="${CSS.escape(id)}"]`)?.classList.add("pop");
+  try{const r=await fetch(API+"/"+encodeURIComponent(id)+"/like",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({v:VID,on})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||"");
+    s.likes=Number(d.likes)||0;s.liked=!!d.liked}
+  catch(err){s.likes=prev.likes;s.liked=prev.liked;$("#status").textContent=err.message||"Couldn't save that like."}
+  liking.delete(id);render()});
 $("#notes").addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b||!api)return;const id=b.dataset.del;
   if(asking!==id){asking=id;render();setTimeout(()=>{if(asking===id){asking=null;render()}},4000);return}
   asking=null;const k=keys()[id],h={};if(k)h["x-wish-key"]=k;

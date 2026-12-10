@@ -10,6 +10,8 @@ const PENS = 4;
 const INKS = 6;
 const PER_HOUR_LIMIT = 5;   // wishes per connection per hour
 const MAX_WISHES = 2000;
+const LIKES_PER_HOUR = 300; // likes per connection per hour
+const VISITOR = /^[0-9a-f-]{36}$/;
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -36,10 +38,38 @@ export class WishBook extends DurableObject {
       key TEXT NOT NULL,
       who TEXT NOT NULL
     )`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS likes (
+      wish_id TEXT NOT NULL,
+      v TEXT NOT NULL,
+      who TEXT NOT NULL,
+      at INTEGER NOT NULL,
+      PRIMARY KEY (wish_id, v)
+    )`);
   }
 
-  list() {
-    return this.sql.exec("SELECT id, name, text, pen, ink, at FROM wishes ORDER BY at").toArray();
+  list(v) {
+    return this.sql.exec(
+      `SELECT w.id, w.name, w.text, w.pen, w.ink, w.at,
+        (SELECT COUNT(*) FROM likes l WHERE l.wish_id = w.id) AS likes,
+        EXISTS (SELECT 1 FROM likes l WHERE l.wish_id = w.id AND l.v = ?) AS liked
+       FROM wishes w ORDER BY w.at`, v || ""
+    ).toArray().map((r) => ({ ...r, liked: Boolean(r.liked) }));
+  }
+
+  like(id, v, on, who) {
+    const exists = this.sql.exec("SELECT COUNT(*) AS c FROM wishes WHERE id = ?", id).one().c;
+    if (!exists) return { error: "That wish is no longer on the card." };
+    if (on) {
+      const since = Date.now() - 3600 * 1000;
+      const recent = this.sql.exec("SELECT COUNT(*) AS c FROM likes WHERE who = ? AND at > ?", who, since).one().c;
+      if (recent >= LIKES_PER_HOUR) return { error: "Too many likes from this connection. Try again later." };
+      this.sql.exec("INSERT OR IGNORE INTO likes (wish_id, v, who, at) VALUES (?, ?, ?, ?)", id, v, who, Date.now());
+    } else {
+      this.sql.exec("DELETE FROM likes WHERE wish_id = ? AND v = ?", id, v);
+    }
+    const likes = this.sql.exec("SELECT COUNT(*) AS c FROM likes WHERE wish_id = ?", id).one().c;
+    const liked = this.sql.exec("SELECT COUNT(*) AS c FROM likes WHERE wish_id = ? AND v = ?", id, v).one().c > 0;
+    return { likes, liked };
   }
 
   add(w, who) {
@@ -62,7 +92,9 @@ export class WishBook extends DurableObject {
     if (!before) return false;
     if (isAdmin) this.sql.exec("DELETE FROM wishes WHERE id = ?", id);
     else this.sql.exec("DELETE FROM wishes WHERE id = ? AND key = ?", id, key);
-    return this.sql.exec("SELECT COUNT(*) AS c FROM wishes WHERE id = ?", id).one().c === 0;
+    const gone = this.sql.exec("SELECT COUNT(*) AS c FROM wishes WHERE id = ?", id).one().c === 0;
+    if (gone) this.sql.exec("DELETE FROM likes WHERE wish_id = ?", id);
+    return gone;
   }
 }
 
@@ -80,7 +112,8 @@ export default {
     const book = env.WISHES.get(env.WISHES.idFromName("card"));
 
     if (url.pathname === "/api/wishes" && request.method === "GET") {
-      return json({ wishes: await book.list() });
+      const v = url.searchParams.get("v") || "";
+      return json({ wishes: await book.list(VISITOR.test(v) ? v : "") });
     }
 
     if (url.pathname === "/api/wishes" && request.method === "POST") {
@@ -97,6 +130,17 @@ export default {
       const who = await sha256((request.headers.get("cf-connecting-ip") || "unknown") + "|abrathinavel");
       const result = await book.add({ name, text, pen, ink }, who);
       return result.error ? json(result, 429) : json(result, 201);
+    }
+
+    const lm = url.pathname.match(/^\/api\/wishes\/([0-9a-f-]{36})\/like$/);
+    if (lm && request.method === "POST") {
+      let body;
+      try { body = JSON.parse(await request.text()); } catch { return json({ error: "Something went wrong." }, 400); }
+      const v = String(body.v || "");
+      if (!VISITOR.test(v)) return json({ error: "Something went wrong." }, 400);
+      const who = await sha256((request.headers.get("cf-connecting-ip") || "unknown") + "|abrathinavel");
+      const result = await book.like(lm[1], v, body.on !== false, who);
+      return result.error ? json(result, 429) : json(result);
     }
 
     const m = url.pathname.match(/^\/api\/wishes\/([0-9a-f-]{36})$/);
